@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Study Timetable Planner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        ::selection {
+            background-color: lavender;
+        }
+
+        :root {
+            --bg: aliceblue;
+            --surface: white;
+            --text: darkslategray;
+            --muted: dimgray;
+            --primary: royalblue;
+            --border: lightgray;
+            --alt: lavender;
+            --hover: lightblue;
+            --shadow: 0 2px 10px lightgray;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        nav {
+            background: linear-gradient(to right, royalblue, blue);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 2px 8px lightgray;
+        }
+
+        .nav-inner {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 6px 12px;
+            border-radius: 15px;
+            transition: background-color 0.2s ease;
+        }
+
+        nav a:hover {
+            background-color: powderblue;
+            color: blue;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 50px 20px 20px;
+        }
+
+        .hero h1 {
+            font-size: 2.2rem;
+            color: var(--primary);
+            letter-spacing: 0.5px;
+        }
+
+        .hero p {
+            color: var(--muted);
+            margin-top: 10px;
+            font-size: 1rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px 45px;
+        }
+
+        section h2 {
+            font-size: 1.4rem;
+            color: var(--primary);
+            margin: 30px 0 15px;
+        }
+
+        .count-badge {
+            background-color: var(--primary);
+            color: white;
+            font-size: 0.8rem;
+            padding: 3px 12px;
+            border-radius: 15px;
+            vertical-align: middle;
+        }
+
+        .form-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--primary);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .form-card h2 {
+            margin-top: 0;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--text);
+            background-color: white;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px lavender;
+        }
+
+        .add-btn {
+            justify-self: start;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 11px 26px;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 6px lightgray;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .add-btn:hover {
+            background-color: blue;
+        }
+
+        .add-btn:active {
+            transform: translateY(1px);
+            box-shadow: none;
+        }
+
+        .table-wrap {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: auto;
+            max-height: 430px;
+            box-shadow: var(--shadow);
+        }
+
+        table {
+            width: 100%;
+            min-width: 620px;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background-color: var(--primary);
+            color: white;
+        }
+
+        td:first-child {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: var(--alt);
+        }
+
+        tbody tr:hover {
+            background-color: var(--hover);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .empty-row td {
+            text-align: center;
+            color: var(--muted);
+            font-style: italic;
+            padding: 30px;
+        }
+
+        .delete-btn {
+            background-color: lightcoral;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 13px;
+            cursor: pointer;
+            box-shadow: 0 1px 4px lightgray;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .delete-btn:hover {
+            background-color: salmon;
+        }
+
+        .delete-btn:active {
+            transform: translateY(1px);
+            box-shadow: none;
+        }
+
+        @media (max-width: 600px) {
+            .hero {
+                padding: 30px 15px 10px;
+            }
+
+            .hero h1 {
+                font-size: 1.7rem;
+            }
+
+            .nav-inner {
+                padding: 12px 15px;
+            }
+
+            .form-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-inner">
+            <span class="logo">Study Planner</span>
+            <a href="#timetable">My Timetable</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <h1>My Study Timetable Planner</h1>
+        <p>Welcome! Add your study sessions below — they will appear here sorted by day and time.</p>
+    </header>
+
+    <main class="container">
+
+        <section class="form-card" id="planner">
+            <h2>Add a Study Session</h2>
+            <form id="sessionForm">
+                <div class="form-group">
+                    <label for="day">Day</label>
+                    <select id="day" required>
+                        <option value="" disabled selected>Select a day</option>
+                        <option>Monday</option>
+                        <option>Tuesday</option>
+                        <option>Wednesday</option>
+                        <option>Thursday</option>
+                        <option>Friday</option>
+                        <option>Saturday</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="time">Start Time</label>
+                    <input type="time" id="time" required>
+                </div>
+                <div class="form-group">
+                    <label for="subject">Subject</label>
+                    <input type="text" id="subject" placeholder="e.g. Mathematics" required>
+                </div>
+                <div class="form-group">
+                    <label for="topic">Study Topic</label>
+                    <input type="text" id="topic" placeholder="e.g. Trigonometry" required>
+                </div>
+                <button type="submit" class="add-btn">Add Session</button>
+            </form>
+        </section>
+
+        <section id="timetable">
+            <h2>My Weekly Timetable <span id="sessionCount" class="count-badge">0</span></h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Time</th>
+                            <th>Subject</th>
+                            <th>Study Topic</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr class="empty-row">
+                            <td colspan="5">Your timetable is empty. Add your first study session above to get started!</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const form = document.getElementById("sessionForm");
+        const tableBody = document.getElementById("tableBody");
+        const sessionCount = document.getElementById("sessionCount");
+        const dayList = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const emptyRow = tableBody.querySelector(".empty-row");
+            if (emptyRow) {
+                emptyRow.remove();
+            }
+
+            const day = document.getElementById("day").value;
+            const time = document.getElementById("time").value;
+            const subject = document.getElementById("subject").value;
+            const topic = document.getElementById("topic").value;
+
+            const row = document.createElement("tr");
+            row.innerHTML = `<td>${day}</td><td data-time="${time}">${formatTime(time)}</td><td>${subject}</td><td>${topic}</td><td><button type="button" class="delete-btn">Delete</button></td>`;
+
+            const deleteBtn = row.querySelector(".delete-btn");
+            deleteBtn.addEventListener("click", function () {
+                row.remove();
+                if (tableBody.rows.length === 0) {
+                    tableBody.innerHTML = "<tr class='empty-row'><td colspan='5'>Your timetable is empty. Add your first study session above to get started!</td></tr>";
+                }
+                updateCount();
+            });
+
+            tableBody.appendChild(row);
+            sortTable();
+            updateCount();
+            form.reset();
+            document.getElementById("day").focus();
+        });
+
+        function formatTime(value) {
+            const parts = value.split(":");
+            let hours = parseInt(parts[0]);
+            const minutes = parts[1];
+            const ampm = hours >= 12 ? "PM" : "AM";
+            hours = hours % 12;
+            if (hours === 0) {
+                hours = 12;
+            }
+            return hours + ":" + minutes + " " + ampm;
+        }
+
+        function sortTable() {
+            const rows = Array.from(tableBody.rows);
+            rows.sort(function (a, b) {
+                const dayA = dayList.indexOf(a.cells[0].textContent);
+                const dayB = dayList.indexOf(b.cells[0].textContent);
+                if (dayA !== dayB) {
+                    return dayA - dayB;
+                }
+                return a.cells[1].dataset.time.localeCompare(b.cells[1].dataset.time);
+            });
+            rows.forEach(function (row) {
+                tableBody.appendChild(row);
+            });
+        }
+
+        function updateCount() {
+            sessionCount.textContent = tableBody.querySelectorAll("tr:not(.empty-row)").length;
+        }
+    </script>
+
+</body>
+</html>
